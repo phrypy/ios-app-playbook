@@ -43,6 +43,14 @@ Fix warnings that suggest:
 
 Ignore only clear simulator noise after confirming it does not affect device or archive builds.
 
+## Prove Which Build Was Tested
+
+- Isolate sample data from the user's store. Use a fresh test container for onboarding and a separate upgrade fixture with existing records. Preserve the installed app and its data during an in-place test.
+- Before building for a device, check space on both the host and any external build volume. Respect the project's stop threshold throughout the run. If space is tight, run builds and simulators in sequence and preserve logs, archives and test data.
+- Check the built app and embedded extensions for the intended version, build number, bundle identifiers, signatures and required shared entitlements. Check device eligibility for development profiles.
+- After installation, read the version back from the target device. Launch the app, then repeat the failing task. Verify the widget or activity separately if it changed.
+- Record the source revision and any local edits alongside the build number. If a follow-up build stops, identify which changes remain local. Report installation, TestFlight availability, review and release as separate outcomes.
+
 ## Verification Standard
 
 - the failing interaction now works

@@ -1,70 +1,56 @@
 # How To Make SwiftUI Apps Feel Native
 
-Native feel is mostly about restraint and judgment. Most SwiftUI apps that feel slightly off are not broken — they are shaped wrong in small ways that accumulate.
+Start with the reason someone opened the app. In an expense tracker, can they see what they spent today, add lunch and see the total change? Walk that path before adjusting a single corner radius.
 
-## What Native Usually Means
+## Keep What People Recognize
 
-On iOS, "native" means the interface uses the patterns people already expect: familiar navigation, text that scales with system preferences, controls that respond the way controls should, and no friction that makes users think about the interface instead of their task.
+Compare the last shipped version and the redesign on the same device, with the same data, theme and text size. Pick two or three details worth keeping. A centered wordmark, a wallet picker and a rounded spending total can make the app recognizable even after every row changes.
 
-It does not mean copying Apple's exact visual style everywhere. It means the app respects the platform's behavioral and structural conventions.
+Give the system familiar jobs like back navigation, sheets, search and dismissal. Give the product its own hierarchy, language and color. Check that people can exit a detail, cancel an edit and get back to their previous selection without knowing a gesture.
 
-## What Breaks Native Feel
+## Give Each Tab One Job
 
-**Web-shaped layouts.** Cards stacked on cards, horizontal scroll inside vertical scroll, full-bleed banners where a simple list would work better. These patterns come from web product design and often land on iOS looking slightly alien.
+Use one set of row, header, amount and button styles. Vary what leads each screen.
 
-**Custom navigation without a reason.** Side drawers, floating back buttons, step wizards for single-screen tasks. If a user has to learn how to navigate your app before using it, the navigation is already wrong.
+| Destination | First question | What earns space |
+|---|---|---|
+| Home | How much have I spent today? | One total, the active wallet and a reachable Log Expense action |
+| History | Where did that amount come from? | Search, the active date range, day totals and grouped transactions |
+| Insights | What changed? | A period, a comparison in currency and the categories behind it |
+| Settings | What can I change? | Grouped controls, current values and consequences where they matter |
 
-**Motion that delays utility.** Long spring animations on list rows, staggered entrance effects, anything that makes a user wait to see the content they came for. Motion should confirm or explain — not perform.
+Keep a label close to its value. Use more space between groups. Align category icons, text edges and trailing amounts across tabs. A whole group can share a surface. Add a divider only where adjacent rows run together.
 
-**Fake affordances.** Backgrounds that look tappable but aren't. Buttons that look like labels. Labels that look like buttons. These create friction on every screen.
+Use the same category colors and order wherever the same breakdown appears. For a proportional bar, subtract the gaps before allocating width, include the remainder and skip the strip when one segment tells the whole story. Pair a change with words and direction, such as “$4 less than yesterday.” Check the neutral and unavailable cases too.
 
-**Cramped hit targets.** If the tappable area is smaller than 44×44pt, the interface is asking users to be more precise than iOS was designed to require.
+## Let Content Move Under Liquid Glass
 
-**Inconsistent spacing.** Equal padding everywhere looks mechanical. Good spacing separates meaning. A tight gap between a label and its value reads as a pair. A wider gap between sections reads as a break.
+Scroll a populated list from the first item to the last. Watch the status area, search field, navigation bar, tab bar and any pinned action while rows move behind them.
 
-## What Helps
+1. Extend the screen background through the safe areas. If a list paints a different background, check whether hiding its scroll background reveals the intended color.
+2. Inspect custom toolbar backgrounds, opaque wrappers and duplicate insets before changing the system bars. Remove any that create a hard strip above or below the list.
+3. Reserve space for a pinned action with `safeAreaInset` where appropriate. Check that the last row scrolls fully clear and can be tapped with the keyboard open. Use local backing behind a control if moving content harms its contrast.
+4. Reuse the native prominent button treatment across first run, entry and confirmation. Recheck with Increase Contrast and Reduce Transparency. Keep an earlier-OS button style and layout for every supported version that lacks the newer glass treatment.
 
-- use tab bars for primary destinations, stacks for hierarchy
-- respect safe areas for all interactive content
-- keep primary actions visually obvious and in reachable positions
-- use semantic text styles and let Dynamic Type do the work
-- support dark mode and large text as first-class requirements
-- use sheets, lists, menus, and swipe actions where they fit naturally
-- prefer native controls unless a custom pattern is clearly better
-- with the iOS 27.1 SDK or later, check how system bars shift between horizontal and vertical placement on iPhone Duo
+## Let Type Change The Layout
 
-## A Fast Native-Feel Pass
+Start with semantic text styles. Use rounded type where it carries the product identity and monospaced digits for changing values. Scale dimensions tied to text with `@ScaledMetric`. Give a large label room to wrap and let the row grow.
 
-Do this in order. If something looks wrong at any step, fix it before continuing.
+For a merchant, time and amount, try a single row first. Use `ViewThatFits` to try a stacked arrangement when the full row needs more width. Make the first candidate report its natural width so a truncated line cannot win. At accessibility sizes, go straight to the stack when that reads better. Move a section action below its heading if the two compete.
 
-**1. Check navigation structure.**
-Does the app use tab bars for primary destinations and navigation stacks for drilling into detail? Can every screen be exited from an obvious control? Is there anything hidden behind a gesture a first-time user would not try?
+For a regression test, keep the same screen mounted and change its width and text size. On a 320-point-wide test canvas, measure the frames of the welcome button and setup group after layout settles. Check that both stay within the side margins and the button ends above the group. Scroll to the final option and tap it. Repeat in a wider layout with an active draft or selection.
 
-**2. Check spacing and hierarchy.**
-Is there one visually dominant element per section? Do labels and values read as pairs? Does the layout still look intentional on a small iPhone?
+Use 44 × 44 pt as the default app touch target. A small symbol can sit inside that area. Keep its visible shape and hit area aligned. When a selected circle expands into a pill, keep the symbol centered in the same square and add the label beside it. Draw a progress ring and its track from the same inset circle.
 
-**3. Check controls and hit areas.**
-Are buttons recognizable as buttons? Is every interactive element at least 44×44pt? Are destructive actions clearly separated from neutral ones?
+## Make The First Action Real
 
-**4. Check dark mode and large text.**
-Does the app look intentional in dark mode, or just inverted? Do large Dynamic Type sizes break the layout, overlap controls, or push primary actions off screen?
+“Log my first expense” should open the same editor people use tomorrow. Place receipt capture, automatic setup and currency choices below it when optional. Let people skip setup and find it later. A fresh install and a replay from Settings need separate checks because replay must preserve existing choices.
 
-**5. Check state coverage.**
-Does every screen have a loading state, an empty state, and an error state? Are any of them blank?
+Keep an optional tour short. Show one realistic example per page, a clear next step and a direct way to try the feature. Check vertical scrolling at large sizes, horizontal paging, Back, Skip, VoiceOver focus and Reduce Motion.
 
-**6. Check live resizing on iOS 27.**
-Can a user move between compact and expanded layouts without losing a draft, selection, or primary action? Does custom chrome stay clear of safe areas and reserved regions? See the [iOS 27 update playbook](./ios-27-update-playbook.md).
+## Check The Whole Product
 
-## High-Leverage Fixes
-
-When you only have time for a few improvements, these tend to raise perceived quality the most:
-
-- Replace equal-spaced card grids with a simpler list or section-based layout
-- Increase tap target sizes on any secondary control smaller than 44pt
-- Add bottom safe area insets to any floating buttons or primary actions
-- Replace custom back buttons with default navigation bar behavior
-- Add at least a placeholder empty state to any list that can be empty
-
-## The Standard
-
-A native-feeling app does not draw attention to its interface. It just lets users do the thing they came to do.
+- Try empty, populated, loading, failed and incomplete states where applicable. Keep drafts and selection through resizing. Repeat with a sheet or keyboard open. See the [iOS 27 layout checks](./ios-27-update-playbook.md#3-test-real-resizing-on-iphone-and-ipad).
+- Follow one sample transaction through the app, widgets and Live Activity. Check the amount, units, privacy state and tap destination using the [widget and Live Activity review](../skills/ios-interface-polish/references/widgets-and-live-activities.md).
+- Compare light, dark and branded appearances with long names, large values and the largest accessibility text size. Test a narrow phone and a wider window. Check motion and haptics for immediate feedback, including the reduced-motion path.
+- Run the [UI checklist](../checklists/clean-ios-ui-review.md) and [accessibility review](../checklists/accessibility-review.md). Keep the before and after screenshots, tested build, device, settings and unresolved findings together. Repeat the original task on the build you intend to distribute.
